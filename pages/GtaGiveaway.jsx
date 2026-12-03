@@ -4,7 +4,8 @@ import './GtaGiveaway.css';
 export function GiveawayBoard({status, entries=[], skippedWindows=0}) {
  return <main className="gg-page">
   <header className="gg-hero">
-   <h1>GTA Giveaway <span>Leaderboard</span></h1>
+   <h1>GTA Giveaway <span>Private Archive</span></h1>
+   <p>New check-ins are off. Previous standings are preserved.</p>
    <p className="gg-prize">GTA 6 Copy or Gift Card</p>
   </header>
   <div className="gg-grid">

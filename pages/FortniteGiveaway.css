@@ -1,0 +1,10 @@
+.fn-giveaway{--fn-ice:#94ffea;max-width:1040px;padding:clamp(20px,5vw,55px);margin:0 auto;color:#f5f8ff;font-family:system-ui,sans-serif}
+.fn-giveaway .fn-hero{background:radial-gradient(ellipse at 95% 12%,#2d2974,transparent 65%),linear-gradient(142deg,#161936,#101127 68%);padding:clamp(24px,6vw,66px);border-top:4px solid var(--fn-ice);border-radius:18px;box-shadow:0 20px 60px #0004}
+.fn-overline{color:var(--fn-ice);font-size:.85rem;font-weight:800;letter-spacing:.13em;margin:0 0 16px}
+.fn-giveaway h1{font-size:clamp(2.75rem,9vw,6.25rem);font-weight:900;line-height:.9;letter-spacing:-.065em;margin:0 0 22px}
+.fn-promise{font-size:clamp(1.08rem,2.8vw,1.55rem);max-width:34em;line-height:1.45;margin:0 0 24px;color:#ecedff}
+.fn-promise strong{color:var(--fn-ice)}
+.fn-watch{display:inline-flex;min-height:44px;align-items:center;border-radius:10px;background:var(--fn-ice);color:#10152b;text-decoration:none;padding:0 17px;font-weight:800}
+.fn-watch:hover,.fn-watch:focus-visible{background:#e4fff9;color:#10152b;outline:2px solid #fff;outline-offset:3px}
+.fn-details{background:#16182e;border:1px solid #31365e;border-radius:14px;margin-top:16px;padding:clamp(18px,4vw,32px);line-height:1.55}
+.fn-details h2{font-size:1.25rem;margin:0 0 6px}.fn-details p{margin:0;color:#e6e8f6}.fn-details .fn-note{font-size:.88rem;color:#bfc4db;margin-top:14px}

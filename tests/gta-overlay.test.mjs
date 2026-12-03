@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 test('GTA overlay shows five standings every 15 minutes and hides after 30 seconds',async()=>{
- const code=readFileSync(new URL('../public/gta-overlay.js',import.meta.url),'utf8');
+ const code=readFileSync(new URL('../docs/archive/gta-overlay.js',import.meta.url),'utf8');
  const nodes=Object.fromEntries(['popup','leaders','empty'].map(id=>[id,{hidden:true,kids:[],replaceChildren(...kids){this.kids=kids;}}]));
  let poll,hide,enabled=true;
  vm.runInNewContext(code,{
