@@ -7,7 +7,6 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:transparent;color:#fff;overflow:hidden;font-family:Arial,system-ui,sans-serif}
-[hidden]{display:none!important}
 .card{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin:8px;width:calc(100% - 16px);max-width:420px;padding:11px 13px;border:1px solid #9864ef;border-left:4px solid #91ffee;border-radius:10px;background:radial-gradient(ellipse at 100% 0%,#613ab4,transparent 76%),linear-gradient(120deg,#161335,#252050);box-shadow:0 4px 8px #000a;animation:fn-drop .32s cubic-bezier(.15,.9,.35,1.1) both}
 .card:before{content:"";position:absolute;z-index:-1;right:-26px;top:-42px;width:180px;height:180px;border:1px solid #9affe451;border-radius:50%;box-shadow:inset 0 0 0 13px #a8ffe91a,inset 0 0 0 31px #8757f832;transform:rotate(-10deg);pointer-events:none}
 .tag{font-size:10px;letter-spacing:.16em;font-weight:900;color:#acfff2;margin:0 0 3px}
@@ -20,14 +19,13 @@ small{display:block;margin-top:4px;color:#ebdfff;font-size:12px}
 @media(max-width:290px){.card{padding:9px;gap:6px}.prize{min-width:58px}}
 @media(prefers-reduced-motion:reduce){.card{animation:none}}
 </style>
-<script src="/fortnite-overlay.js" defer></script>
 </head>
 <body>
-<main class="card" id="popup" hidden>
+<main class="card" id="popup">
 <div>
 <p class="tag">◈ ZEEKFUSION</p>
 <h1>Fortnite Giveaway</h1>
-<p>If Zeek wins cash, <strong>50% goes to viewers.</strong></p>
+<p>If Zeek earns Fortnite prize money, <strong>50% of his share goes to viewers.</strong></p>
 <small>Entries not open • zeekfusion.com/giveaway</small>
 </div>
 <div class="prize" aria-hidden="true">50%</div>
