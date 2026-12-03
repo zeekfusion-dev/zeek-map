@@ -1,3 +1,4 @@
+import {fortniteTrackingAllowed,observeFortniteStream,recordFortniteChat} from '../../server/fortnite-giveaway.mjs';
 import {giveawayEnabled,observeGiveawayStream,recordGiveawayChat} from '../../server/gta-giveaway.mjs';
 import {securityLog} from '../../server/security-log.mjs';
 import {processChat} from '../../server/chat-commands.mjs';
@@ -25,9 +26,13 @@ export default async function handler(req,res){
  // return an error after the original handler so a Kick retry can recover it.
  let giveawayFailed=false;
  if(giveawayEnabled())try{await recordGiveawayChat(body);}catch{giveawayFailed=true;securityLog('giveaway_chat_failure',503);}
+ if(fortniteTrackingAllowed())try{await recordFortniteChat(body);}catch{giveawayFailed=true;securityLog('giveaway_chat_failure',503);}
  send=await processChat({event:id,user:who.user_id,username:who.username,message:body.message_id,content,created:body.created_at});
  try{if(send)await flushOutbox();}catch(e){securityLog('delivery_failure',503);}
  if(giveawayFailed)return res.status(503).json({error:'Temporary chat tracking failure'});
+ }
+ if(fortniteTrackingAllowed()&&type==='livestream.status.updated'){
+  await observeFortniteStream({live:body.is_live,start:body.started_at,ended:body.ended_at,observed:ts});
  }
  if(giveawayEnabled()&&type==='livestream.status.updated'){
   await observeGiveawayStream({live:body.is_live,start:body.started_at,ended:body.ended_at,observed:body.is_live?body.started_at:ts});

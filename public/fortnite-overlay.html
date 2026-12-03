@@ -18,7 +18,13 @@ small{display:block;margin-top:4px;color:#ebdfff;font-size:12px}
 @keyframes fn-drop{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:290px){.card{padding:9px;gap:6px}.prize{min-width:58px}}
 @media(prefers-reduced-motion:reduce){.card{animation:none}}
+#fn-overlay-scores{grid-column:1/-1;list-style:none;margin:1px 0 0;padding:0;min-width:0}
+#fn-overlay-scores:empty{display:none}
+#fn-overlay-scores li{display:flex;justify-content:space-between;gap:8px;padding:3px 6px;border-top:1px solid #a896e840;font-size:13px;line-height:1.15}
+#fn-overlay-scores li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fn-overlay-scores strong{flex:none}
 </style>
+<script src="/fortnite-standings.js" defer></script>
 </head>
 <body>
 <main class="card" id="popup">
@@ -26,9 +32,10 @@ small{display:block;margin-top:4px;color:#ebdfff;font-size:12px}
 <p class="tag">◈ ZEEKFUSION</p>
 <h1>Fortnite Giveaway</h1>
 <p>If Zeek earns Fortnite prize money, <strong>50% of his share goes to viewers.</strong></p>
-<small>Entries not open • zeekfusion.com/giveaway</small>
+<small id="fn-overlay-status">Fortnite leaderboard • zeekfusion.com/giveaway</small>
 </div>
 <div class="prize" aria-hidden="true">50%</div>
+<ol id="fn-overlay-scores" aria-label="Top Fortnite scores"></ol>
 </main>
 </body>
 </html>
