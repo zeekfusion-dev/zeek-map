@@ -6,21 +6,31 @@
 <title>Fortnite Giveaway | ZeekFusion OBS</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;background:transparent;color:#f5f8ff;overflow:hidden;font-family:Arial,system-ui,sans-serif}
-[hidden]{display:none}
-.card{margin:8px;width:calc(100% - 16px);max-width:420px;padding:14px 17px;border:1px solid #565697;border-top:4px solid #94ffea;border-radius:12px;background:radial-gradient(ellipse at top right,#37347a,transparent 72%),#14162e;box-shadow:0 3px 8px #0009}
-h1{margin:0 0 7px;font-size:clamp(20px,7vw,29px);letter-spacing:-.045em;line-height:1.05}
-p{margin:0;font-size:clamp(14px,4vw,17px);line-height:1.25}
-strong{color:#94ffea}
-small{display:block;margin-top:6px;color:#ced2ec;font-size:13px}
+html,body{margin:0;background:transparent;color:#fff;overflow:hidden;font-family:Arial,system-ui,sans-serif}
+[hidden]{display:none!important}
+.card{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin:8px;width:calc(100% - 16px);max-width:420px;padding:11px 13px;border:1px solid #9864ef;border-left:4px solid #91ffee;border-radius:10px;background:radial-gradient(ellipse at 100% 0%,#613ab4,transparent 76%),linear-gradient(120deg,#161335,#252050);box-shadow:0 4px 8px #000a;animation:fn-drop .32s cubic-bezier(.15,.9,.35,1.1) both}
+.card:before{content:"";position:absolute;z-index:-1;right:-26px;top:-42px;width:180px;height:180px;border:1px solid #9affe451;border-radius:50%;box-shadow:inset 0 0 0 13px #a8ffe91a,inset 0 0 0 31px #8757f832;transform:rotate(-10deg);pointer-events:none}
+.tag{font-size:10px;letter-spacing:.16em;font-weight:900;color:#acfff2;margin:0 0 3px}
+h1{margin:0 0 5px;font-size:clamp(18px,6vw,27px);letter-spacing:-.035em;line-height:1.05;text-transform:uppercase}
+p{margin:0;font-size:clamp(13px,4.2vw,16px);line-height:1.25}
+strong{color:#adfff3}
+small{display:block;margin-top:4px;color:#ebdfff;font-size:12px}
+.prize{min-width:78px;text-align:center;padding:4px 3px;color:#fff277;font-size:clamp(26px,9vw,44px);font-weight:950;letter-spacing:-.095em;line-height:1;text-shadow:0 3px #644397;transform:rotate(-7deg)}
+@keyframes fn-drop{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:290px){.card{padding:9px;gap:6px}.prize{min-width:58px}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}}
 </style>
 <script src="/fortnite-overlay.js" defer></script>
 </head>
 <body>
 <main class="card" id="popup" hidden>
+<div>
+<p class="tag">◈ ZEEKFUSION</p>
 <h1>Fortnite Giveaway</h1>
 <p>If Zeek wins cash, <strong>50% goes to viewers.</strong></p>
 <small>Entries not open • zeekfusion.com/giveaway</small>
+</div>
+<div class="prize" aria-hidden="true">50%</div>
 </main>
 </body>
 </html>
