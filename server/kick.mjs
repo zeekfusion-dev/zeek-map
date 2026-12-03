@@ -1,3 +1,4 @@
+import {fortniteTrackingAllowed,observeFortniteStream} from './fortnite-giveaway.mjs';
 import {giveawayEnabled,observeGiveawayStream,ensureGiveawayLifecycle,tryGiveawayObservation} from './gta-giveaway.mjs';
 import {checkSecurityHealth} from './security-health.mjs';
 import {securityLog} from './security-log.mjs';
@@ -28,4 +29,7 @@ try{await ensureRewardSubscription(app);}catch(e){securityLog('delivery_failure'
  await ensureGiveawayLifecycle(app);
  if(chatRepaired)await observeGiveawayStream({live:false,start:null});
  await observeGiveawayStream({live:c.stream?.is_live,start:c.stream?.start_time});
+});if(fortniteTrackingAllowed())await tryGiveawayObservation(async()=>{
+ if(chatRepaired)await observeFortniteStream({live:false,start:null});
+ await observeFortniteStream({live:c.stream?.is_live,start:c.stream?.start_time});
 });await db('z_runtime?id=eq.1',{method:'PATCH',body:{is_live:c.stream?.is_live===true,checked_at:new Date().toISOString()}});if(c.stream?.is_live!==true){await db('z_rounds?status=in.(pending,open)',{method:'PATCH',body:{status:'cancelled'}});await db('z_runtime?id=eq.1',{method:'PATCH',body:{tick_error:null}});return {live:false};}await botAccess();await rpc('z_start_round');await flushOutbox();await db('z_runtime?id=eq.1',{method:'PATCH',body:{tick_error:null}});return {live:true};}catch(e){await db('z_runtime?id=eq.1',{method:'PATCH',body:{tick_error:e.message}});throw e;}finally{await rpc('z_unlock',{p_name:'tick',p_owner:owner});}}

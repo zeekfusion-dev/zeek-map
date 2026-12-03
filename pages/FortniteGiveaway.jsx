@@ -1,4 +1,4 @@
-import React from 'react';
+import React,{useEffect,useState} from 'react';
 import './FortniteGiveaway.css';
 
 function DropZone(){
@@ -18,6 +18,19 @@ function DropZone(){
 }
 
 export default function FortniteGiveaway(){
+ const [board,setBoard]=useState(null);
+ useEffect(()=>{
+  const controller=new AbortController();
+  async function refresh(){
+   try{
+    const r=await fetch('/api/site?fortnite=1',{signal:controller.signal,cache:'no-store'});
+    if(r.ok)setBoard(await r.json());
+   }catch{}
+  }
+  refresh();const timer=setInterval(refresh,20_000);
+  return()=>{controller.abort();clearInterval(timer);};
+ },[]);
+ const status=board?.status;
  return <main className="fn-giveaway">
   <div className="fn-hero">
    <div className="fn-copy">
@@ -28,11 +41,13 @@ export default function FortniteGiveaway(){
    </div>
    <DropZone/>
   </div>
-  <section className="fn-details" aria-label="Giveaway status">
-   <div className="fn-status" aria-hidden="true">STANDBY</div>
-   <div><h2>Entries aren’t open yet</h2>
-   <p>Eligible streams, free entry instructions, and how viewers will be selected will be posted here before entries open. If Zeek doesn’t win cash, there’s no prize pool.</p>
-   <p className="fn-note">A ZeekFusion giveaway. Not sponsored by Epic Games or Kick.</p></div>
+  <section className="fn-details" aria-label="Fortnite leaderboard">
+   <div className="fn-status" aria-hidden="true">{status==='live'?'LIVE XP':status==='preview'||!status?'STANDBY':'PAUSED'}</div>
+   <div className="fn-standings"><h2>Fortnite Leaderboard</h2>
+   <p>Earn 1 XP if you chat before the check-in in a 30-minute block. Extra messages don’t earn extra XP. No purchase or paid subscription needed.</p>
+   {!status||status==='preview'?<p>Scoring hasn’t started.</p>:status!=='live'?<p>Scoring is paused. Confirmed XP below.</p>:null}
+   {board?.entries?.length?<table><thead><tr><th>Rank</th><th>Kick handle</th><th>XP</th></tr></thead><tbody>{board.entries.map(row=><tr key={row.username}><td>{row.rank}</td><td>@{row.username}</td><td>{row.xp}</td></tr>)}</tbody></table>:<p>No confirmed XP yet.</p>}
+   <p className="fn-note">XP tracks chat activity, not watch time. Prize eligibility and payout details are not yet confirmed. Not sponsored by Epic Games or Kick.</p></div>
   </section>
  </main>;
 }
