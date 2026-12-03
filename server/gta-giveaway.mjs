@@ -2,11 +2,11 @@ import {db,rpc} from './db.mjs';
 import {BROADCASTER} from './domain.mjs';
 import {botName} from './bot-identity.mjs';
 import {bodyObject,invalid,limit} from './security.mjs';
-import {requireAdmin,sameOrigin,session} from './auth.mjs';
+import {requireAdmin,sameOrigin} from './auth.mjs';
 import {securityLog} from './security-log.mjs';
 
-export const giveawayEnabled=()=>process.env.GTA_GIVEAWAY_ENABLED==='1';
-const startAllowed=()=>process.env.GTA_GIVEAWAY_START_ALLOWED==='1';
+// The GTA campaign is archived. Keep its records accessible to the owner, but do not collect new XP.
+export const giveawayEnabled=()=>false;
 const cleanHandle=x=>typeof x==='string'?x.trim().replace(/^@/,''):'';
 const validHandle=x=>/^[a-zA-Z0-9_-]{1,100}$/.test(x);
 const time=x=>typeof x==='string'&&Number.isFinite(Date.parse(x))?new Date(x).toISOString():null;
@@ -45,15 +45,12 @@ export async function ensureGiveawayLifecycle(token,request=fetch){
 }
 
 export async function giveawayApi(req,res){
- if(!giveawayEnabled())return res.status(404).json({error:'Giveaway is not open.'});
  if(req.method==='GET'){
-  await limit(req,'gta-standings',45);
+  const owner=await requireAdmin(req);
+  await limit(req,'gta-standings',45,60,owner.kick_user_id);
   const standings=await rpc('gta_standings');
-  const u=req.query.owner==='1'?await session(req):null;
-  const isOwner=Number(u?.kick_user_id)===BROADCASTER;
-  if(!isOwner)return res.json(standings);
   const streams=await db('gta_streams?select=started_at,ended_at,gta_bonuses(place,username)&ended_at=not.is.null&order=started_at.desc&limit=30');
-  return res.json({...standings,isOwner,streams,canStart:startAllowed()});
+  return res.json({...standings,isOwner:true,streams,canStart:false});
  }
  if(req.method!=='POST')return res.status(405).end();
  sameOrigin(req);
@@ -61,8 +58,7 @@ export async function giveawayApi(req,res){
  await limit(req,'gta-owner',15,60,u.kick_user_id);
  const b=bodyObject(req,1000), now=new Date().toISOString();
  if(b.action==='start'){
-  if(!startAllowed())throw invalid('Live scoring is not enabled for launch.',409);
-  await db('gta_campaign?on_conflict=id',{method:'POST',prefer:'resolution=ignore-duplicates',body:{id:1,opened_at:now}});
+  throw invalid('The GTA giveaway is archived and cannot accept new entries.',409);
  }else if(b.action==='bonus'){
   const names=Array.isArray(b.handles)?b.handles.map(cleanHandle):[];
   const stream=time(b.stream);

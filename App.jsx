@@ -11,6 +11,7 @@ const MCServer = lazy(()=>import('./pages/MCServer.jsx'));
 const Admin = lazy(()=>import('./pages/Admin.jsx'));
 const Clips = lazy(()=>import('./pages/Clips.jsx'));
 const BingoOverlay = lazy(()=>import('./pages/BingoOverlay.jsx'));
+const FortniteGiveaway = lazy(()=>import('./pages/FortniteGiveaway.jsx'));
 const GtaGiveaway = lazy(()=>import('./pages/GtaGiveaway.jsx'));
 const Bingo = lazy(()=>import('./pages/Bingo.jsx'));
 const Map = lazy(() => import("./Map.jsx"));
@@ -30,7 +31,9 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/reward-alerts" element={<RewardOverlay/>}/>
         <Route path="/clips" element={<Clips />} />
-        <Route path="/gta-giveaway" element={<GtaGiveaway/>}/>
+        <Route path="/giveaway" element={<FortniteGiveaway/>}/>
+        <Route path="/gta-giveaway" element={<Navigate to="/giveaway" replace/>}/>
+        <Route path="/gta-giveaway-archive" element={<OwnerOnly><GtaGiveaway/></OwnerOnly>}/>
         <Route path="/bingo" element={<OwnerOnly><Bingo/></OwnerOnly>} />
         <Route path="/bingo-overlay" element={<OwnerOnly><BingoOverlay/></OwnerOnly>} />
         <Route path="/map" element={<Map />} />

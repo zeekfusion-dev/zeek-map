@@ -53,7 +53,17 @@
     },
     {
       "source": "/gta-giveaway",
-      "destination": "/#/gta-giveaway",
+      "destination": "/#/giveaway",
+      "permanent": false
+    },
+    {
+      "source": "/giveaway",
+      "destination": "/#/giveaway",
+      "permanent": false
+    },
+    {
+      "source": "/gta-overlay.html",
+      "destination": "/fortnite-overlay.html",
       "permanent": false
     }
   ]
