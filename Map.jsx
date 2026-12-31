@@ -185,6 +185,7 @@ export default function TravelMap() {
   const mapRoot=useRef(null);
   const [mapSize,setMapSize]=useState({width:1,height:1});
   const [globeReady,setGlobeReady]=useState(0);
+  const cameraView=useRef(null);
   useLayoutEffect(()=>{const el=mapRoot.current;if(!el)return;let frame;
     const measure=()=>{const r=el.getBoundingClientRect();setMapSize(old=>{const next={width:Math.round(r.width),height:Math.round(r.height)};return Object.keys(next).every(k=>next[k]===old[k])?old:next;})};
     const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(measure)};const observer=new ResizeObserver(schedule);observer.observe(el);const header=document.querySelector('.site-header-shell');if(header)observer.observe(header);window.addEventListener('resize',schedule);measure();return()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener('resize',schedule)};
@@ -341,16 +342,28 @@ export default function TravelMap() {
     const globe = globeRef.current;
     if (!globe || mapSize.width <= 1 || mapSize.height <= 1) return;
     const controls = globe.controls();
-    // A regional view must stay centered. Keep automatic rotation for World.
+    // Florida stays still until the visitor drags or zooms. Orbiting the
+    // globe is geographic panning, unlike translating its center off-screen.
     controls.autoRotate = viewMode === "world" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     controls.autoRotateSpeed = isMobile ? 0.25 : 0.45;
-    controls.enableRotate = viewMode !== "florida";
-    controls.enableZoom = viewMode !== "florida";
-    globe.pointOfView(regionCamera(viewMode, projection), 650);
+    controls.enableRotate = true;
+    controls.enableZoom = true;
+    controls.enablePan = false;
+    controls.rotateSpeed = viewMode === "florida" ? 0.35 : 1;
+    const preset = regionCamera(viewMode, projection);
+    const previous = cameraView.current;
+    if (!previous || previous.mode !== viewMode || previous.ready !== globeReady) {
+      globe.pointOfView(preset, 650);
+    } else {
+      // A resize must not jump back to the preset after someone selects a city.
+      const current = globe.pointOfView();
+      globe.pointOfView({...current, altitude: Math.max(.02, current.altitude * preset.altitude / previous.preset.altitude)}, 0);
+    }
+    cameraView.current = {mode:viewMode, ready:globeReady, preset};
   }, [viewMode, isMobile, globeReady, projection.width, projection.height]);
 
   function zoomToPlace(d) {
-    if (!globeRef.current || !d?.geometry || isMobile || viewMode === "florida") return;
+    if (!globeRef.current || !d?.geometry) return;
 
     let latSum = 0;
     let lngSum = 0;
@@ -380,7 +393,7 @@ export default function TravelMap() {
       {
         lat,
         lng,
-        altitude: viewMode === "world" ? (isMobile ? 1.25 : 0.8) : isMobile ? 0.85 : 0.55
+        altitude: viewMode === "florida" ? 0.12 : viewMode === "world" ? (isMobile ? 1.25 : 0.8) : isMobile ? 0.85 : 0.55
       },
       1200
     );
@@ -442,6 +455,8 @@ export default function TravelMap() {
     anchor.className='map-city-anchor';
     const button=document.createElement('button');
     button.type='button';
+    button.dataset.city=city.name;
+    button.setAttribute('aria-pressed','false');
     button.className='map-city-marker map-city-'+city.status+' map-city-'+city.side+(city.secondary?' map-city-secondary':'');
     button.setAttribute('aria-label',city.name+(city.status==='reference'?' (map reference)':city.status==='visited'?' (visited)':' (upcoming)'));
     const label=document.createElement('span');
@@ -451,15 +466,28 @@ export default function TravelMap() {
     button.addEventListener('click',event=>{
       event.stopPropagation();
       setSelectedPlace({name:city.name,entries:city.entries,type:city.status==='reference'?'Florida city · map reference':city.status==='visited'?'Visited city':'Upcoming city'});
+      globeRef.current?.pointOfView({lat:city.lat,lng:city.lng,altitude:.10},900);
     });
     anchor.append(button);
     return anchor;
   },[]);
+  useEffect(()=>{
+    // CSS2D elements are owned by the globe renderer, not React's DOM tree.
+    for (const marker of mapRoot.current?.querySelectorAll('[data-city]') || []) {
+      marker.setAttribute('aria-pressed',String(marker.dataset.city === selectedPlace?.name));
+    }
+  },[selectedPlace,cityMarkers,globeReady,viewMode]);
+
+  function resetFloridaView() {
+    globeRef.current?.pointOfView(regionCamera("florida",projection),650);
+    setSelectedPlace(null);
+    setHoveredPlace(null);
+  }
 
   return (
-    <div className={"map-page"+(viewMode==="florida"?" map-florida":"")} style={{ width: "100%", height: "calc(100vh - 150px)", minHeight: isMobile ? "650px" : "420px", background: "#020617", position: "relative", overflow: "visible" }}>
+    <div className={"map-page"+(viewMode==="florida"?" map-florida":"")}>
       <aside className="map-info-grid"><header className="map-title"><span>ZEEKFUSION / TRAVEL MAP</span><h1>{tr("Travels ")}<br/>{tr("on stream.")}</h1></header><div className="map-stat"><span>{viewMode==='world'?'COUNTRIES VISITED':viewMode==='florida'?'FLORIDA STOPS':'STATES VISITED'}</span><strong>{viewMode==='world'?visitedCountryData.length:viewMode==='florida'?visitedFlorida:visitedStateData.length}</strong><small>{viewMode==='world'?'Around the world':viewMode==='florida'?'Visited in Florida':'Across the USA'}</small></div><div className="map-stat map-upcoming"><span>{tr("UPCOMING")}</span><strong>{viewMode==='world'?plannedCountryData.length:viewMode==='florida'?plannedFlorida:plannedStateData.length}</strong><small>{tr("Next on the map")}</small></div></aside>
-      <nav className="map-view-controls" aria-label="Map region">{[['world','World'],['usa','USA'],['florida','Florida']].map(([value,label])=><button key={value} aria-pressed={viewMode===value} onClick={()=>{setViewMode(value);setSelectedPlace(null);setHoveredPlace(null);}} style={buttonStyle(viewMode===value,value==='world'?'#3b82f6':'#22d3ee')}>{tr(label)}</button>)}</nav>
+      <nav className="map-view-controls" aria-label="Map region">{[['world','World'],['usa','USA'],['florida','Florida']].map(([value,label])=><button key={value} aria-pressed={viewMode===value} onClick={()=>{setViewMode(value);setSelectedPlace(null);setHoveredPlace(null);}} style={buttonStyle(viewMode===value,value==='world'?'#3b82f6':'#22d3ee')}>{tr(label)}</button>)}{viewMode==='florida'&&<button className="map-reset-view" onClick={resetFloridaView} style={buttonStyle(false,'#22d3ee')} aria-label="Reset Florida view">Reset</button>}</nav>
 
       <TravelVotes/>
 
@@ -574,7 +602,7 @@ export default function TravelMap() {
           htmlTransitionDuration={0}
           polygonGeoJsonGeometry="geometry"
           polygonCapColor={(d) => {
-            if (viewMode === "florida") return hoveredPlace?.name===d.name?"rgba(103,232,249,0.30)":"rgba(8,42,60,0.14)";
+            if (viewMode === "florida") return (hoveredPlace?.name===d.name || selectedPlace?.name===d.name)?"rgba(103,232,249,0.30)":"rgba(8,42,60,0.14)";
             if (hoveredPlace?.name === d.name) return "rgba(103,232,249,0.96)";
             if (d.isPlanned) return "rgba(250,204,21,0.76)";
             if (d.isVisited) return "rgba(34,211,238,0.7)";
@@ -582,13 +610,13 @@ export default function TravelMap() {
           }}
           polygonSideColor={() => "rgba(0,0,0,0)"}
           polygonStrokeColor={(d) => {
-            if (viewMode === "florida") return hoveredPlace?.name===d.name?"#ecfeff":"#8ac6d4";
+            if (viewMode === "florida") return (hoveredPlace?.name===d.name || selectedPlace?.name===d.name)?"#ecfeff":"#8ac6d4";
             if (hoveredPlace?.name === d.name) return "#ecfeff";
             if (d.isPlanned) return "#facc15";
             return "#22d3ee";
           }}
           polygonAltitude={(d) => {
-            if (viewMode === "florida") return hoveredPlace?.name === d.name ? 0.009 : 0.004;
+            if (viewMode === "florida") return (hoveredPlace?.name === d.name || selectedPlace?.name === d.name) ? 0.009 : 0.004;
             if (hoveredPlace?.name === d.name) return 0.038;
             if (d.isPlanned) return 0.028;
             if (d.isVisited) return 0.025;

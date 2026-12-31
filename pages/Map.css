@@ -93,3 +93,47 @@
  .map-city-secondary:not(:hover):not(:focus-visible) .map-city-label{display:none}
  .map-florida .map-legend{flex-wrap:wrap;justify-content:center;white-space:normal}
 }
+
+/* Full viewport map: all interface elements are overlays, never rows that
+   take height from the canvas. Keep the blue nav border as its top edge. */
+.site-header-shell:has(+ .map-page) .site-nav{margin-bottom:0}
+.map-page{position:relative;display:block;width:100%;height:calc(100dvh - var(--header-height,150px))!important;min-height:0!important;padding:0;overflow:hidden!important;background:#020617;isolation:isolate}
+.map-page .map-globe-stage{position:absolute;inset:0;width:100%;height:100%;min-height:0;overflow:hidden;grid-area:auto;z-index:0;border-radius:0}
+.map-page .map-globe-render{position:absolute;inset:0;width:100%;height:100%;min-width:0}
+.map-page .map-info-grid{position:absolute;top:16px;left:var(--page-gutter);width:clamp(200px,18vw,380px);padding:0;pointer-events:none;z-index:20}
+.map-page .map-title{border:0;text-shadow:0 2px 8px #020617}
+.map-page .map-view-controls{position:absolute;top:16px;left:50%;width:max-content;max-width:calc(100% - 32px);transform:translateX(-50%);flex-wrap:nowrap;z-index:22}
+.map-page .map-votes{position:absolute!important;top:16px!important;left:auto!important;right:var(--page-gutter)!important;bottom:auto!important;width:clamp(230px,19vw,360px)!important;margin:0}
+.map-page .map-selected-panel{position:absolute!important;top:76px!important;right:var(--page-gutter)!important;bottom:auto!important;width:clamp(230px,19vw,360px)!important;max-height:calc(100% - 160px)!important;z-index:30!important}
+.map-page .map-legend{position:absolute!important;top:auto!important;bottom:16px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:calc(100% - 24px);z-index:20}
+.map-page .map-socials{position:absolute!important;top:auto!important;right:var(--page-gutter)!important;left:auto!important;bottom:16px!important;z-index:25}
+.map-page .map-city-label{visibility:hidden;opacity:0;pointer-events:none}
+.map-page .map-city-marker:hover .map-city-label,.map-page .map-city-marker:focus .map-city-label,.map-page .map-city-marker[aria-pressed=true] .map-city-label{display:block;visibility:visible;opacity:1}
+.map-page .map-city-marker[aria-pressed=true]{background:#22d3ee;border-color:#fff;box-shadow:0 0 0 4px #22d3ee55,0 0 15px #22d3ee}
+@media(max-width:1100px){
+ .map-page .map-info-grid{width:clamp(175px,21vw,245px)}
+ .map-page .map-socials{bottom:12px!important}
+ .map-page .map-legend{bottom:60px!important}
+}
+@media(max-width:900px){
+ .map-page .map-info-grid{top:10px;left:12px;width:calc(100% - 24px);grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+ .map-page .map-title{padding:0}
+ .map-page .map-view-controls{top:90px;left:12px;transform:none;width:auto;max-width:calc(100% - 24px)}
+ .map-page .map-view-controls button{flex:none;min-height:40px}
+ .map-page .map-votes{top:90px!important;right:12px!important;width:clamp(140px,28vw,250px)!important}
+ .map-page .map-selected-panel{top:144px!important;right:12px!important;width:min(320px,calc(100% - 24px))!important;max-height:calc(100% - 220px)!important}
+ .map-page .travel-vote-panel{max-height:calc(100dvh - var(--header-height,150px) - 174px)}
+ .map-page .map-legend{bottom:48px!important;white-space:normal;flex-wrap:wrap;width:max-content;justify-content:center}
+ .map-page .map-socials{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:10px!important}
+}
+@media(max-width:540px){
+ .map-page .map-view-controls{top:82px;left:12px;right:12px;justify-content:center}
+ .map-page .map-view-controls button{padding:8px 10px!important;flex:1}
+ .map-page .map-votes{top:132px!important;right:12px!important;width:min(240px,calc(100% - 24px))!important}
+ .map-page .travel-vote-toggle[aria-expanded=true]{width:100%;margin-left:0}
+ .map-page .travel-vote-panel{width:100%}
+ .map-page .map-selected-panel{top:182px!important;max-height:calc(100% - 258px)!important}
+ .map-page .map-stat{padding:8px;gap:4px}
+ .map-page .map-title h1{font-size:20px}
+ .map-page .map-stat strong{font-size:23px}
+}

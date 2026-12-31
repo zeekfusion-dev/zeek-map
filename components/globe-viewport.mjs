@@ -10,7 +10,7 @@ const radians = degrees => degrees * Math.PI / 180;
 export function regionCamera(mode, projection) {
   const tangent = Math.tan(radians(projection.fov / 2)) * Math.min(1, projection.width / projection.height);
   if (mode === 'world') {
-    return {lat: 20, lng: -20, altitude: Math.max(2.5, 1.21 * Math.sqrt(1 + 1 / tangent ** 2) - 1)};
+    return {lat: 20, lng: -20, altitude: Math.max(1.05, 1.06 * Math.sqrt(1 + 1 / tangent ** 2) - 1)};
   }
   const florida = mode === 'florida';
   const angle = radians(florida ? 5.8 : 29);
@@ -19,6 +19,6 @@ export function regionCamera(mode, projection) {
   return {
     lat: florida ? 27.9 : 38,
     lng: florida ? -83.7 : -96,
-    altitude: Math.max(florida ? .28 : 1.70, distance - 1)
+    altitude: Math.max(florida ? .28 : 1.25, distance - 1)
   };
 }
