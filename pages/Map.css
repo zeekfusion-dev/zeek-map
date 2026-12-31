@@ -26,3 +26,37 @@
 .travel-vote-tools{grid-template-columns:minmax(0,1fr);justify-content:stretch}.travel-vote-tools input{max-width:none}.map-legend{transform:translateY(-9svh)!important}@media(max-width:900px){.travel-vote-panel{max-height:calc(100svh - var(--header-height,150px) - 220px)}.map-legend{transform:translateY(-3svh)!important}}
 /* Header and expanded content form one connected dropdown. */
 .travel-vote-toggle{cursor:pointer;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}.travel-vote-toggle:hover{background:#102a43;border-color:#56bfff;box-shadow:0 0 18px #078bff20}.travel-vote-chevron{flex:none;color:#80d8ff;transition:transform .2s ease}.travel-vote-toggle[aria-expanded=true]{border-radius:10px 10px 0 0;border-bottom-color:transparent;background:#071424}.travel-vote-toggle[aria-expanded=true] .travel-vote-chevron{transform:rotate(180deg)}.travel-vote-panel{top:calc(100% - 1px);width:100%;border-top:0;border-radius:0 0 10px 10px;background:#071424}.map-legend{transform:none!important}.map-socials{transform:none;align-self:center}.map-page{padding-bottom:14px}@media(max-width:900px){.travel-vote-toggle[aria-expanded=true]{width:calc(100vw - 32px);margin-left:calc(100% - (100vw - 32px))}.travel-vote-panel{width:calc(100vw - 32px)}.map-page{padding-bottom:10px;row-gap:6px}.map-legend{transform:none!important}}@media(prefers-reduced-motion:reduce){.travel-vote-toggle,.travel-vote-chevron{transition:none}}
+
+/* Responsive map: make the real canvas occupy the available map row. The
+   previous fixed viewport canvas was clipped by the page at desktop sizes. */
+.map-page .map-globe-stage {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+.map-page .map-globe-render {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.map-page .map-globe-render canvas { display: block; }
+.map-view-controls { flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .map-page .map-globe-stage { grid-row: 3; }
+}
+@media (max-width: 540px) {
+  .map-page {
+    grid-template-areas:'info info' 'controls controls' 'votes votes' 'globe globe' 'legend legend' 'socials socials';
+    grid-template-rows:auto auto auto minmax(0,1fr) auto auto;
+    min-height: 590px!important;
+  }
+  .map-page .map-globe-stage { grid-row: 4; }
+  .map-view-controls { justify-content: center; flex-wrap: nowrap; }
+  .map-view-controls button { flex: 1; padding: 9px 10px!important; }
+  .travel-vote-toggle[aria-expanded=true] { width:100%; margin-left:0; }
+  .travel-vote-panel { width:100%; }
+}

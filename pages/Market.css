@@ -50,3 +50,14 @@
 .market-overview-top>.ranking-preview>.market-leaderboard-link,.market-overview-top .market-rewards-preview>.v-primary,.market-overview-top .market-start-guide>.market-arcade-link{font-size:var(--market-body-size);line-height:1.4}
 
 .owner-request-column{display:flex;flex-direction:column;max-height:580px}.owner-request-scroll{overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:8px}.owner-request-scroll:focus-visible{outline:2px solid #6ad1ff;outline-offset:3px}
+
+/* One readable numbered flow, with conversion and Arcade actions grouped
+   under the relevant step instead of competing as separate panels. */
+.market-start-guide .market-simple-steps ol {gap:0}
+.market-start-guide .market-simple-steps li {padding:16px 0;align-items:start}
+.market-start-guide .market-simple-steps h3 {margin:0 0 5px}
+.market-start-guide .market-simple-steps p {margin:0;line-height:1.45}
+.market-simple-steps .market-conversion {margin-top:9px;padding:10px 0 0;border-top:1px solid #244560;background:none}
+.market-start-guide .market-simple-steps .market-conversion p {font-size:14px;color:#b7cddd;margin:0}
+.market-simple-steps .market-conversion strong {display:block;color:#9de5ff;margin:4px 0}
+.market-simple-steps .market-step-link,.market-simple-steps .market-conversion button {display:inline-block;margin-top:8px;padding:8px 12px;background:#082038;color:#8cdbff;border:1px solid #237eb0;border-radius:8px;font-size:14px;cursor:pointer;text-align:left}

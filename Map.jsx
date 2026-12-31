@@ -1,6 +1,6 @@
 import TravelVotes from './components/TravelVotes';
 import {translate as tr} from './localization/language.mjs';
-import {globeProjection} from './components/globe-viewport.mjs';
+import {globeProjection, regionCamera} from './components/globe-viewport.mjs';
 import {SiKick} from 'react-icons/si';
 import {FaInstagram,FaYoutube,FaXTwitter,FaTiktok,FaTwitch} from 'react-icons/fa6';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -182,11 +182,11 @@ export default function TravelMap() {
   const globeRef = useRef();
 
   const mapRoot=useRef(null);
-  const [mapSize,setMapSize]=useState({width:1,height:1,centerX:0,centerY:0});
+  const [mapSize,setMapSize]=useState({width:1,height:1});
   const [globeReady,setGlobeReady]=useState(0);
   useLayoutEffect(()=>{const el=mapRoot.current;if(!el)return;let frame;
-    const measure=()=>{const r=el.getBoundingClientRect();setMapSize(old=>{const next={width:r.width,height:r.height,centerX:r.left+r.width/2,centerY:r.top+r.height/2};return Object.keys(next).every(k=>next[k]===old[k])?old:next;})};
-    const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(measure)};const observer=new ResizeObserver(schedule);observer.observe(el);const header=document.querySelector('.site-header-shell');if(header)observer.observe(header);window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);measure();return()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule)};
+    const measure=()=>{const r=el.getBoundingClientRect();setMapSize(old=>{const next={width:Math.round(r.width),height:Math.round(r.height)};return Object.keys(next).every(k=>next[k]===old[k])?old:next;})};
+    const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(measure)};const observer=new ResizeObserver(schedule);observer.observe(el);const header=document.querySelector('.site-header-shell');if(header)observer.observe(header);window.addEventListener('resize',schedule);measure();return()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener('resize',schedule)};
   },[]);
   const [screen, setScreen] = useState({
     width: typeof window !== "undefined" ? window.innerWidth : 1200,
@@ -203,9 +203,9 @@ export default function TravelMap() {
   const isTablet = screen.width > 768 && screen.width <= 1100;
   const isTV = screen.width >= 1800;
 
-  const projection=globeProjection(mapSize,screen,isMobile);
+  const projection=globeProjection(mapSize);
   useLayoutEffect(()=>{const globe=globeRef.current;if(!globe)return;const camera=globe.camera();camera.fov=projection.fov;camera.near=.01;
-    if(isMobile)camera.clearViewOffset();else camera.setViewOffset(projection.width,projection.height,projection.offsetX,projection.offsetY,projection.width,projection.height);
+    camera.clearViewOffset();
     camera.updateProjectionMatrix();globe.controls().minDistance=100.02;
   },[projection.width,projection.height,projection.fov,projection.offsetX,projection.offsetY,isMobile,globeReady,viewMode]);
 
@@ -320,26 +320,17 @@ export default function TravelMap() {
   }, [visitedCountriesMap, visitedStatesMap, plannedCountriesMap, plannedStatesMap]);
 
   useEffect(() => {
-    if (!globeRef.current) return;
-
-    globeRef.current.controls().autoRotate = true;
-    globeRef.current.controls().autoRotateSpeed = isMobile ? 0.25 : 0.45;
-
-    if (viewMode === "world") {
-      globeRef.current.pointOfView(
-        { lat: 20, lng: -20, altitude: 2.5 },
-        1000
-      );
-    } else {
-      globeRef.current.pointOfView(
-        { lat: 37, lng: -96, altitude: isMobile ? 1.7 : isTV ? 1.05 : 1.25 },
-        1000
-      );
-    }
-  }, [viewMode, isMobile, isTV]);
+    const globe = globeRef.current;
+    if (!globe || mapSize.width <= 1 || mapSize.height <= 1) return;
+    const controls = globe.controls();
+    // A regional view must stay centered. Keep automatic rotation for World.
+    controls.autoRotate = viewMode === "world" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    controls.autoRotateSpeed = isMobile ? 0.25 : 0.45;
+    globe.pointOfView(regionCamera(viewMode, projection), 650);
+  }, [viewMode, isMobile, globeReady, projection.width, projection.height]);
 
   function zoomToPlace(d) {
-    if (!globeRef.current || !d?.geometry || isMobile) return;
+    if (!globeRef.current || !d?.geometry || isMobile || viewMode === "florida") return;
 
     let latSum = 0;
     let lngSum = 0;
@@ -422,11 +413,14 @@ export default function TravelMap() {
   };
 
   const activeInfoPanel = selectedPlace;
+  const floridaStops = groups.usa.find(group => group.id === "12")?.entries || [];
+  const visitedFlorida = floridaStops.filter(entry => entry.status === "visited").length;
+  const plannedFlorida = floridaStops.filter(entry => entry.status !== "visited").length;
 
   return (
     <div className="map-page" style={{ width: "100%", height: "calc(100vh - 150px)", minHeight: isMobile ? "650px" : "420px", background: "#020617", position: "relative", overflow: "visible" }}>
-      <aside className="map-info-grid"><header className="map-title"><span>ZEEKFUSION / TRAVEL MAP</span><h1>{tr("Travels ")}<br/>{tr("on stream.")}</h1></header><div className="map-stat"><span>{viewMode==='world'?'COUNTRIES VISITED':'STATES VISITED'}</span><strong>{viewMode==='world'?visitedCountryData.length:visitedStateData.length}</strong><small>{viewMode==='world'?'Around the world':'Across the USA'}</small></div><div className="map-stat map-upcoming"><span>{tr("UPCOMING")}</span><strong>{viewMode==='world'?plannedCountryData.length:plannedStateData.length}</strong><small>{tr("Next on the map")}</small></div></aside>
-      <nav className="map-view-controls" aria-label="Map region">{[['world','World'],['usa','USA']].map(([value,label])=><button key={value} aria-pressed={viewMode===value} onClick={()=>{setViewMode(value);setSelectedPlace(null);setHoveredPlace(null);}} style={buttonStyle(viewMode===value,value==='world'?'#3b82f6':'#22d3ee')}>{tr(label)}</button>)}</nav>
+      <aside className="map-info-grid"><header className="map-title"><span>ZEEKFUSION / TRAVEL MAP</span><h1>{tr("Travels ")}<br/>{tr("on stream.")}</h1></header><div className="map-stat"><span>{viewMode==='world'?'COUNTRIES VISITED':viewMode==='florida'?'FLORIDA STOPS':'STATES VISITED'}</span><strong>{viewMode==='world'?visitedCountryData.length:viewMode==='florida'?visitedFlorida:visitedStateData.length}</strong><small>{viewMode==='world'?'Around the world':viewMode==='florida'?'Visited in Florida':'Across the USA'}</small></div><div className="map-stat map-upcoming"><span>{tr("UPCOMING")}</span><strong>{viewMode==='world'?plannedCountryData.length:viewMode==='florida'?plannedFlorida:plannedStateData.length}</strong><small>{tr("Next on the map")}</small></div></aside>
+      <nav className="map-view-controls" aria-label="Map region">{[['world','World'],['usa','USA'],['florida','Florida']].map(([value,label])=><button key={value} aria-pressed={viewMode===value} onClick={()=>{setViewMode(value);setSelectedPlace(null);setHoveredPlace(null);}} style={buttonStyle(viewMode===value,value==='world'?'#3b82f6':'#22d3ee')}>{tr(label)}</button>)}</nav>
 
       <TravelVotes/>
 
@@ -531,7 +525,7 @@ export default function TravelMap() {
       ) : (
         <Globe
           {...commonGlobeProps}
-          polygonsData={states}
+          polygonsData={viewMode === "florida" ? states.filter(state => state.id === "12") : states}
           polygonGeoJsonGeometry="geometry"
           polygonCapColor={(d) => {
             if (hoveredPlace?.name === d.name) return "rgba(103,232,249,0.96)";
@@ -546,6 +540,7 @@ export default function TravelMap() {
             return "#22d3ee";
           }}
           polygonAltitude={(d) => {
+            if (viewMode === "florida") return hoveredPlace?.name === d.name ? 0.009 : 0.004;
             if (hoveredPlace?.name === d.name) return 0.038;
             if (d.isPlanned) return 0.028;
             if (d.isVisited) return 0.025;
