@@ -137,3 +137,15 @@
  .map-page .map-title h1{font-size:20px}
  .map-page .map-stat strong{font-size:23px}
 }
+
+/* Keep overlapping Central Florida city controls separately selectable. Their
+   small leader lines and dots still locate the exact Census coordinates. */
+.map-city-offset-east,.map-city-offset-west{position:relative}
+.map-city-offset-east .map-city-marker{transform:translateX(12px)}
+.map-city-offset-west .map-city-marker{transform:translateX(-12px)}
+.map-city-offset-east::before,.map-city-offset-west::before{content:'';position:absolute;top:-.5px;width:12px;height:1px;background:#a8d8ff;pointer-events:none}
+.map-city-offset-east::before{left:0}
+.map-city-offset-west::before{right:0}
+.map-city-offset-east::after,.map-city-offset-west::after{content:'';position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#a8d8ff;pointer-events:none}
+.map-florida .map-legend{flex-wrap:wrap;white-space:normal;justify-content:center}
+@media(max-width:900px){.map-florida .map-visited small{display:block;font-size:8px;line-height:1.15;letter-spacing:0}}
