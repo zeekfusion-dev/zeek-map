@@ -7,10 +7,11 @@ export const FLORIDA_CITIES = [
   {name:'Jacksonville', lat:30.33, lng:-81.66, side:'right'},
   {name:'Gainesville', lat:29.65, lng:-82.32, side:'left', secondary:true},
   {name:'Orlando', lat:28.4770087, lng:-81.3366229, side:'right', offset:'east', visited:true},
-  {name:'Kissimmee', lat:28.3040830, lng:-81.4168074, side:'left', offset:'west', visited:true},
-  {name:'Tampa', lat:27.95, lng:-82.46, side:'left'},
+  {name:'Kissimmee', lat:28.3040830, lng:-81.4168074, side:'left', offset:'west', visited:true, note:'Empire X'},
+  {name:'Tampa', lat:27.95, lng:-82.46, side:'left', visited:true, note:'Gasparilla'},
   {name:'Fort Myers', lat:26.64, lng:-81.87, side:'left', secondary:true},
   {name:'West Palm Beach', lat:26.7468466, lng:-80.1320418, side:'right', visited:true},
+  {name:'Fort Lauderdale', lat:26.1224, lng:-80.1373, side:'left', visited:true},
   {name:'Miami', lat:25.7752274, lng:-80.2088142, side:'right', visited:true},
   {name:'Key West', lat:24.56, lng:-81.78, side:'bottom'}
 ];
@@ -19,7 +20,11 @@ export const FLORIDA_CITIES = [
 // County IDs: https://tigerweb.geo.census.gov/tigerwebmain/TIGERweb2020_tabblock_census2020_fl.html
 export const FLORIDA_VISITED_COUNTIES = Object.freeze({
   '12011': {name:'Broward County'},
+  '12057': {name:'Hillsborough County'},
+  '12073': {name:'Leon County'},
   '12086': {name:'Miami-Dade County', home:true},
+  '12095': {name:'Orange County'},
+  '12097': {name:'Osceola County'},
   '12099': {name:'Palm Beach County'}
 });
 

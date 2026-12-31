@@ -463,11 +463,11 @@ export default function TravelMap() {
     button.setAttribute('aria-label',city.name+(city.status==='reference'?' (map reference)':city.status==='visited'?' (visited)':' (upcoming)'));
     const label=document.createElement('span');
     label.className='map-city-label';
-    label.textContent=city.name;
+    label.textContent=city.note?`${city.name} · ${city.note}`:city.name;
     button.append(label);
     button.addEventListener('click',event=>{
       event.stopPropagation();
-      setSelectedPlace({name:city.name,entries:city.entries,type:city.status==='reference'?'Florida city · map reference':city.status==='visited'?'Visited city':'Upcoming city'});
+      setSelectedPlace({name:city.name,entries:city.entries,note:city.note,type:city.status==='reference'?'Florida city · map reference':city.status==='visited'?'Visited city':'Upcoming city'});
       globeRef.current?.pointOfView({lat:city.lat,lng:city.lng,altitude:.10},900);
     });
     anchor.append(button);
