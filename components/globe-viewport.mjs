@@ -19,6 +19,6 @@ export function regionCamera(mode, projection) {
   return {
     lat: florida ? 27.9 : 38,
     lng: florida ? -83.7 : -96,
-    altitude: Math.max(florida ? .28 : 1.25, distance - 1)
+    altitude: Math.max(florida ? .28 : 1.70, distance - 1)
   };
 }
