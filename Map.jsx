@@ -1,7 +1,7 @@
 import TravelVotes from './components/TravelVotes';
 import {translate as tr} from './localization/language.mjs';
 import {globeProjection, regionCamera} from './components/globe-viewport.mjs';
-import {floridaCountyCollection, floridaCityMarkers} from './components/florida-map.mjs';
+import {floridaCountyCollection, floridaCityMarkers, floridaOutlinePaths} from './components/florida-map.mjs';
 import {SiKick} from 'react-icons/si';
 import {FaInstagram,FaYoutube,FaXTwitter,FaTiktok,FaTwitch} from 'react-icons/fa6';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -450,6 +450,7 @@ export default function TravelMap() {
   const visitedFlorida = floridaStops.filter(entry => entry.location?.trim() && entry.status === "visited").length;
   const plannedFlorida = floridaStops.filter(entry => entry.location?.trim() && entry.status === "upcoming").length;
   const cityMarkers = useMemo(()=>floridaCityMarkers(floridaStops),[floridaStops]);
+  const floridaOutline = useMemo(()=>floridaOutlinePaths(states.find(state=>state.id==='12')),[states]);
   const cityElement = useCallback(city=>{
     const anchor=document.createElement('div');
     anchor.className='map-city-anchor';
@@ -478,8 +479,12 @@ export default function TravelMap() {
     }
   },[selectedPlace,cityMarkers,globeReady,viewMode]);
 
-  function resetFloridaView() {
-    globeRef.current?.pointOfView(regionCamera("florida",projection),650);
+  function selectRegion(value) {
+    // Selecting Florida again returns to its default framing, without a separate button.
+    if (value === 'florida' && value === viewMode) {
+      globeRef.current?.pointOfView(regionCamera('florida', projection),650);
+    }
+    setViewMode(value);
     setSelectedPlace(null);
     setHoveredPlace(null);
   }
@@ -487,7 +492,7 @@ export default function TravelMap() {
   return (
     <div className={"map-page"+(viewMode==="florida"?" map-florida":"")}>
       <aside className="map-info-grid"><header className="map-title"><span>ZEEKFUSION / TRAVEL MAP</span><h1>{tr("Travels ")}<br/>{tr("on stream.")}</h1></header><div className="map-stat"><span>{viewMode==='world'?'COUNTRIES VISITED':viewMode==='florida'?'FLORIDA STOPS':'STATES VISITED'}</span><strong>{viewMode==='world'?visitedCountryData.length:viewMode==='florida'?visitedFlorida:visitedStateData.length}</strong><small>{viewMode==='world'?'Around the world':viewMode==='florida'?'Visited in Florida':'Across the USA'}</small></div><div className="map-stat map-upcoming"><span>{tr("UPCOMING")}</span><strong>{viewMode==='world'?plannedCountryData.length:viewMode==='florida'?plannedFlorida:plannedStateData.length}</strong><small>{tr("Next on the map")}</small></div></aside>
-      <nav className="map-view-controls" aria-label="Map region">{[['world','World'],['usa','USA'],['florida','Florida']].map(([value,label])=><button key={value} aria-pressed={viewMode===value} onClick={()=>{setViewMode(value);setSelectedPlace(null);setHoveredPlace(null);}} style={buttonStyle(viewMode===value,value==='world'?'#3b82f6':'#22d3ee')}>{tr(label)}</button>)}{viewMode==='florida'&&<button className="map-reset-view" onClick={resetFloridaView} style={buttonStyle(false,'#22d3ee')} aria-label="Reset Florida view">Reset</button>}</nav>
+      <nav className="map-view-controls" aria-label="Map region">{[['world','World'],['usa','USA'],['florida','Florida']].map(([value,label])=><button key={value} aria-pressed={viewMode===value} onClick={()=>selectRegion(value)} style={buttonStyle(viewMode===value,value==='world'?'#3b82f6':'#22d3ee')}>{tr(label)}</button>)}</nav>
 
       <TravelVotes/>
 
@@ -541,6 +546,7 @@ export default function TravelMap() {
         <Globe
           {...commonGlobeProps}
           polygonsData={countries}
+          pathsData={[]}
           htmlElementsData={[]}
           polygonGeoJsonGeometry="geometry"
           polygonCapColor={(d) => {
@@ -594,6 +600,15 @@ export default function TravelMap() {
         <Globe
           {...commonGlobeProps}
           polygonsData={viewMode === "florida" ? (floridaCounties || states.filter(state => state.id === "12")) : states}
+          pathsData={viewMode==='florida'?floridaOutline:[]}
+          pathPoints="points"
+          pathPointLat={coordinate=>coordinate[1]}
+          pathPointLng={coordinate=>coordinate[0]}
+          pathPointAlt={0.012}
+          pathStroke={0.085}
+          pathColor={()=>"#c7f1ff"}
+          pathLabel={()=>''}
+          pathTransitionDuration={0}
           htmlElementsData={viewMode==='florida'?cityMarkers:[]}
           htmlLat="lat"
           htmlLng="lng"
@@ -602,7 +617,7 @@ export default function TravelMap() {
           htmlTransitionDuration={0}
           polygonGeoJsonGeometry="geometry"
           polygonCapColor={(d) => {
-            if (viewMode === "florida") return (hoveredPlace?.name===d.name || selectedPlace?.name===d.name)?"rgba(103,232,249,0.30)":"rgba(8,42,60,0.14)";
+            if (viewMode === "florida") return (hoveredPlace?.name===d.name || selectedPlace?.name===d.name)?"rgba(103,232,249,0.54)":"rgba(23,68,76,0.48)";
             if (hoveredPlace?.name === d.name) return "rgba(103,232,249,0.96)";
             if (d.isPlanned) return "rgba(250,204,21,0.76)";
             if (d.isVisited) return "rgba(34,211,238,0.7)";
@@ -610,7 +625,7 @@ export default function TravelMap() {
           }}
           polygonSideColor={() => "rgba(0,0,0,0)"}
           polygonStrokeColor={(d) => {
-            if (viewMode === "florida") return (hoveredPlace?.name===d.name || selectedPlace?.name===d.name)?"#ecfeff":"#8ac6d4";
+            if (viewMode === "florida") return (hoveredPlace?.name===d.name || selectedPlace?.name===d.name)?"#ecfeff":"rgba(129,183,198,0.44)";
             if (hoveredPlace?.name === d.name) return "#ecfeff";
             if (d.isPlanned) return "#facc15";
             return "#22d3ee";

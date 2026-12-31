@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {FLORIDA_CITIES, floridaCityMarkers, floridaCountyCollection} from '../components/florida-map.mjs';
+import {FLORIDA_CITIES, floridaCityMarkers, floridaCountyCollection, floridaOutlinePaths} from '../components/florida-map.mjs';
 
 test('Florida city markers include requested places and stay within Florida envelope',()=>{
   assert.equal(new Set(FLORIDA_CITIES.map(city=>city.name)).size,FLORIDA_CITIES.length);
@@ -28,4 +28,14 @@ test('County geometry processing selects only the 67 Florida FIPS IDs and fails 
   assert.equal(result.length,67);
   assert(result.every(county=>county.placeType==='County'&&county.entries.length===0));
   assert.throws(()=>floridaCountyCollection({objects:{counties:{geometries:[]}}},()=>{}),/67/);
+});
+
+
+test('Florida coastline paths preserve separate outer rings and exclude interior holes',()=>{
+  const mainland=[[-87,30],[-81,30],[-80,25],[-87,30]];
+  const hole=[[-82,28],[-81,28],[-81,27],[-82,28]];
+  const island=[[-82,24.5],[-81.9,24.5],[-81.9,24.6],[-82,24.5]];
+  assert.deepEqual(floridaOutlinePaths({geometry:{type:'MultiPolygon',coordinates:[[mainland,hole],[island]]}}),[{points:mainland},{points:island}]);
+  assert.deepEqual(floridaOutlinePaths({geometry:{type:'Polygon',coordinates:[mainland,hole]}}),[{points:mainland}]);
+  assert.deepEqual(floridaOutlinePaths(null),[]);
 });

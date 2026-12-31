@@ -38,3 +38,17 @@ export function floridaCountyCollection(topology, convert) {
     ...item,name:(item.properties?.name || 'Florida')+' County',placeType:'County',entries:[]
   }));
 }
+
+
+// The Census state geometry traces the external boundary independently of
+// county lines; retain each island as its own ring, with no artificial joins.
+export function floridaOutlinePaths(state) {
+  const geometry=state?.geometry;
+  const polygons=geometry?.type==='Polygon' ? [geometry.coordinates] :
+    geometry?.type==='MultiPolygon' ? geometry.coordinates : [];
+  return polygons.flatMap(polygon=>{
+    const outer=polygon?.[0];
+    if(!Array.isArray(outer)||outer.length<4)return [];
+    return [{points:outer}];
+  });
+}
