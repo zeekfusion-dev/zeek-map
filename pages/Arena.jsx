@@ -17,10 +17,11 @@ export function Dashboard({me,personal,onArcade,onActivity,onConversion}){
     <section className="market-steps market-simple-steps">
       <h2>{tr('How Zs Work')}</h2>
       <ol>
-        <li><span aria-hidden="true">1</span><div><h3>{tr('Earn Zs')}</h3><p>{tr('Answer trivia correctly in Kick chat.')}</p><div className="market-conversion"><p>{tr('Already have BotRix points?')} <strong>{tr('1 BotRix Point = 1 Z')}</strong></p><button onClick={onConversion}>{tr('Request a Conversion →')}</button></div></div></li>
+        <li className="market-earn-step"><span aria-hidden="true">1</span><div><h3>{tr('Earn Zs')}</h3><p>{tr('Answer trivia correctly in chat.')}</p></div></li>
         <li><span aria-hidden="true">2</span><div><h3>{tr('Use Zs')}</h3><p>{tr('Redeem Zs for rewards and stream interactions.')}</p></div></li>
         <li><span aria-hidden="true">3</span><div><h3>{tr('Play in the Arcade')}</h3><p>{tr('Explore the community games.')}</p><button className="market-step-link" onClick={onArcade}>{tr('Open Arcade →')}</button></div></li>
       </ol>
+      <div className="market-conversion market-conversion-compact"><p>{tr('Already have BotRix points?')} <strong>{tr('1 BotRix Point = 1 Z')}</strong></p><button onClick={onConversion}>{tr('Request a Conversion →')}</button></div>
     </section>
   </section>;
 }

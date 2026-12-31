@@ -61,3 +61,19 @@
 .market-start-guide .market-simple-steps .market-conversion p {font-size:14px;color:#b7cddd;margin:0}
 .market-simple-steps .market-conversion strong {display:block;color:#9de5ff;margin:4px 0}
 .market-simple-steps .market-step-link,.market-simple-steps .market-conversion button {display:inline-block;margin-top:8px;padding:8px 12px;background:#082038;color:#8cdbff;border:1px solid #237eb0;border-radius:8px;font-size:14px;cursor:pointer;text-align:left}
+
+/* Keep earning instructions instantly scannable; conversion remains a separate action. */
+.market-start-guide .market-simple-steps .market-earn-step {
+  margin:-2px 0 0; padding:12px 10px; border-radius:12px;
+  border:1px solid #266e95; background:#08263bb0;
+}
+.market-start-guide .market-simple-steps .market-earn-step h3 {color:#a4e1ff;margin:0 0 4px;}
+.market-start-guide .market-simple-steps .market-earn-step p {color:#eef7ff;}
+.market-start-guide .market-simple-steps li:not(.market-earn-step) {padding-block:15px;}
+.market-start-guide .market-simple-steps .market-conversion-compact {
+  display:grid; gap:8px; border:1px solid #244560; border-radius:10px;
+  background:#071a2b; padding:10px 12px; margin:12px 0 0;
+}
+.market-start-guide .market-simple-steps .market-conversion-compact p {font-size:13px;line-height:1.4;}
+.market-simple-steps .market-conversion-compact strong {color:#bfe7ff;font-size:15px; margin:4px 0 0;}
+.market-simple-steps .market-conversion-compact button{width:fit-content;margin:0;}

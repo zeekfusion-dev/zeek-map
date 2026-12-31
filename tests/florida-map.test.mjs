@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {FLORIDA_CITIES, floridaCityMarkers, floridaCountyCollection} from '../components/florida-map.mjs';
+
+test('Florida city markers include requested places and stay within Florida envelope',()=>{
+  assert.equal(new Set(FLORIDA_CITIES.map(city=>city.name)).size,FLORIDA_CITIES.length);
+  for(const name of ['Orlando','Tallahassee','Key West','Miami','Tampa','Jacksonville','Pensacola']) assert(FLORIDA_CITIES.some(city=>city.name===name));
+  for(const city of FLORIDA_CITIES){assert(city.lat>=24.4&&city.lat<=31);assert(city.lng>=-87.7&&city.lng<=-79.8);}
+});
+test('Florida state-only travel entries never color a city as visited',()=>{
+  const markers=floridaCityMarkers([{name:'Florida',status:'visited',location:''}]);
+  assert(markers.every(city=>city.status==='reference'&&city.entries.length===0));
+});
+test('Explicit city travel records independently color markers, including Florida suffixes',()=>{
+  const markers=floridaCityMarkers([{name:'Florida',location:'Orlando, FL',status:'visited'},{location:'Key West, Florida',status:'upcoming'},{location:'West Palm Beach',status:'visited'}]);
+  assert.equal(markers.find(city=>city.name==='Orlando').status,'visited');
+  assert.equal(markers.find(city=>city.name==='Key West').status,'upcoming');
+  assert.equal(markers.find(city=>city.name==='Miami').status,'reference');
+});
+test('County geometry processing selects only the 67 Florida FIPS IDs and fails closed on incomplete data',()=>{
+  const geometries=Array.from({length:67},(_,i)=>({id:'12'+String(i*2+1).padStart(3,'0'),properties:{name:'Test '+i}}));
+  const topology={objects:{counties:{geometries:[...geometries,{id:'13001'},{id:'01001'}]}}};
+  const result=floridaCountyCollection(topology,(source,collection)=>{
+    assert.equal(source,topology);
+    assert.equal(collection.type,'GeometryCollection');
+    return {features:collection.geometries};
+  });
+  assert.equal(result.length,67);
+  assert(result.every(county=>county.placeType==='County'&&county.entries.length===0));
+  assert.throws(()=>floridaCountyCollection({objects:{counties:{geometries:[]}}},()=>{}),/67/);
+});

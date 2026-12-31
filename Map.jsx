@@ -1,9 +1,10 @@
 import TravelVotes from './components/TravelVotes';
 import {translate as tr} from './localization/language.mjs';
 import {globeProjection, regionCamera} from './components/globe-viewport.mjs';
+import {floridaCountyCollection, floridaCityMarkers} from './components/florida-map.mjs';
 import {SiKick} from 'react-icons/si';
 import {FaInstagram,FaYoutube,FaXTwitter,FaTiktok,FaTwitch} from 'react-icons/fa6';
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import './pages/Map.css';
 import useSiteContent from './components/useSiteContent';
 import Globe from "react-globe.gl";
@@ -196,6 +197,8 @@ export default function TravelMap() {
   const [viewMode, setViewMode] = useState("world");
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
+  const [floridaCounties, setFloridaCounties] = useState(null);
+  const [countyLoadFailed, setCountyLoadFailed] = useState(false);
   const [selectedPlace, setSelectedPlace] = useState(null);
   const [hoveredPlace, setHoveredPlace] = useState(null);
 
@@ -319,6 +322,21 @@ export default function TravelMap() {
     loadMapData();
   }, [visitedCountriesMap, visitedStatesMap, plannedCountriesMap, plannedStatesMap]);
 
+  // The US Atlas county file is derived from the U.S. Census Bureau's cartographic
+  // county boundaries. Load only on the Florida view; retain the state outline on failure.
+  useEffect(() => {
+    if (viewMode !== 'florida' || floridaCounties) return;
+    const controller = new AbortController();
+    let active = true;
+    setCountyLoadFailed(false);
+    fetch('https://unpkg.com/us-atlas@3/counties-10m.json',{signal:controller.signal})
+      .then(response=>{if(!response.ok)throw new Error('County map unavailable');return response.json();})
+      .then(topology=>floridaCountyCollection(topology,feature))
+      .then(counties=>{if(active)setFloridaCounties(counties);})
+      .catch(error=>{if(active && error.name!=='AbortError'){setCountyLoadFailed(true);console.error('Failed loading Florida counties:',error);}});
+    return()=>{active=false;controller.abort();};
+  },[viewMode,floridaCounties]);
+
   useEffect(() => {
     const globe = globeRef.current;
     if (!globe || mapSize.width <= 1 || mapSize.height <= 1) return;
@@ -326,6 +344,8 @@ export default function TravelMap() {
     // A regional view must stay centered. Keep automatic rotation for World.
     controls.autoRotate = viewMode === "world" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     controls.autoRotateSpeed = isMobile ? 0.25 : 0.45;
+    controls.enableRotate = viewMode !== "florida";
+    controls.enableZoom = viewMode !== "florida";
     globe.pointOfView(regionCamera(viewMode, projection), 650);
   }, [viewMode, isMobile, globeReady, projection.width, projection.height]);
 
@@ -413,12 +433,31 @@ export default function TravelMap() {
   };
 
   const activeInfoPanel = selectedPlace;
-  const floridaStops = groups.usa.find(group => group.id === "12")?.entries || [];
-  const visitedFlorida = floridaStops.filter(entry => entry.status === "visited").length;
-  const plannedFlorida = floridaStops.filter(entry => entry.status !== "visited").length;
+  const floridaStops = useMemo(()=>groups.usa.find(group => group.id === "12")?.entries || [],[groups]);
+  const visitedFlorida = floridaStops.filter(entry => entry.location?.trim() && entry.status === "visited").length;
+  const plannedFlorida = floridaStops.filter(entry => entry.location?.trim() && entry.status === "upcoming").length;
+  const cityMarkers = useMemo(()=>floridaCityMarkers(floridaStops),[floridaStops]);
+  const cityElement = useCallback(city=>{
+    const anchor=document.createElement('div');
+    anchor.className='map-city-anchor';
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='map-city-marker map-city-'+city.status+' map-city-'+city.side+(city.secondary?' map-city-secondary':'');
+    button.setAttribute('aria-label',city.name+(city.status==='reference'?' (map reference)':city.status==='visited'?' (visited)':' (upcoming)'));
+    const label=document.createElement('span');
+    label.className='map-city-label';
+    label.textContent=city.name;
+    button.append(label);
+    button.addEventListener('click',event=>{
+      event.stopPropagation();
+      setSelectedPlace({name:city.name,entries:city.entries,type:city.status==='reference'?'Florida city · map reference':city.status==='visited'?'Visited city':'Upcoming city'});
+    });
+    anchor.append(button);
+    return anchor;
+  },[]);
 
   return (
-    <div className="map-page" style={{ width: "100%", height: "calc(100vh - 150px)", minHeight: isMobile ? "650px" : "420px", background: "#020617", position: "relative", overflow: "visible" }}>
+    <div className={"map-page"+(viewMode==="florida"?" map-florida":"")} style={{ width: "100%", height: "calc(100vh - 150px)", minHeight: isMobile ? "650px" : "420px", background: "#020617", position: "relative", overflow: "visible" }}>
       <aside className="map-info-grid"><header className="map-title"><span>ZEEKFUSION / TRAVEL MAP</span><h1>{tr("Travels ")}<br/>{tr("on stream.")}</h1></header><div className="map-stat"><span>{viewMode==='world'?'COUNTRIES VISITED':viewMode==='florida'?'FLORIDA STOPS':'STATES VISITED'}</span><strong>{viewMode==='world'?visitedCountryData.length:viewMode==='florida'?visitedFlorida:visitedStateData.length}</strong><small>{viewMode==='world'?'Around the world':viewMode==='florida'?'Visited in Florida':'Across the USA'}</small></div><div className="map-stat map-upcoming"><span>{tr("UPCOMING")}</span><strong>{viewMode==='world'?plannedCountryData.length:viewMode==='florida'?plannedFlorida:plannedStateData.length}</strong><small>{tr("Next on the map")}</small></div></aside>
       <nav className="map-view-controls" aria-label="Map region">{[['world','World'],['usa','USA'],['florida','Florida']].map(([value,label])=><button key={value} aria-pressed={viewMode===value} onClick={()=>{setViewMode(value);setSelectedPlace(null);setHoveredPlace(null);}} style={buttonStyle(viewMode===value,value==='world'?'#3b82f6':'#22d3ee')}>{tr(label)}</button>)}</nav>
 
@@ -474,6 +513,7 @@ export default function TravelMap() {
         <Globe
           {...commonGlobeProps}
           polygonsData={countries}
+          htmlElementsData={[]}
           polygonGeoJsonGeometry="geometry"
           polygonCapColor={(d) => {
             if (hoveredPlace?.name === d.name) return "rgba(125,211,252,0.92)";
@@ -525,9 +565,16 @@ export default function TravelMap() {
       ) : (
         <Globe
           {...commonGlobeProps}
-          polygonsData={viewMode === "florida" ? states.filter(state => state.id === "12") : states}
+          polygonsData={viewMode === "florida" ? (floridaCounties || states.filter(state => state.id === "12")) : states}
+          htmlElementsData={viewMode==='florida'?cityMarkers:[]}
+          htmlLat="lat"
+          htmlLng="lng"
+          htmlAltitude={0.012}
+          htmlElement={cityElement}
+          htmlTransitionDuration={0}
           polygonGeoJsonGeometry="geometry"
           polygonCapColor={(d) => {
+            if (viewMode === "florida") return hoveredPlace?.name===d.name?"rgba(103,232,249,0.30)":"rgba(8,42,60,0.14)";
             if (hoveredPlace?.name === d.name) return "rgba(103,232,249,0.96)";
             if (d.isPlanned) return "rgba(250,204,21,0.76)";
             if (d.isVisited) return "rgba(34,211,238,0.7)";
@@ -535,6 +582,7 @@ export default function TravelMap() {
           }}
           polygonSideColor={() => "rgba(0,0,0,0)"}
           polygonStrokeColor={(d) => {
+            if (viewMode === "florida") return hoveredPlace?.name===d.name?"#ecfeff":"#8ac6d4";
             if (hoveredPlace?.name === d.name) return "#ecfeff";
             if (d.isPlanned) return "#facc15";
             return "#22d3ee";
@@ -557,7 +605,7 @@ export default function TravelMap() {
               entries: d.entries,
               youtube: d.youtube,
               note: d.note,
-              type: d.isVisited ? "Visited State" : d.isPlanned ? "Planned State" : "State"
+              type: d.placeType === "County" ? "Florida county" : d.isVisited ? "Visited State" : d.isPlanned ? "Planned State" : "State"
             });
           }}
           onPolygonClick={(d) => {
@@ -568,7 +616,7 @@ export default function TravelMap() {
               entries: d.entries,
               youtube: d.youtube,
               note: d.note,
-              type: d.isVisited ? "Visited State" : d.isPlanned ? "Planned State" : "State"
+              type: d.placeType === "County" ? "Florida county" : d.isVisited ? "Visited State" : d.isPlanned ? "Planned State" : "State"
             });
 
             zoomToPlace(d);
@@ -596,9 +644,9 @@ export default function TravelMap() {
             border: "1px solid rgba(96,165,250,0.18)"
           }}
         >
-          <span><span style={{ color: "#3b82f6" }}>■</span>{tr(" Visited Area")}</span>
+          <span><span style={{ color: "#3b82f6" }}>■</span>{tr(viewMode==='florida'?'Visited stop':' Visited Area')}</span>
           <span><span style={{ color: "#facc15" }}>■</span>{tr(" Going Soon")}</span>
-          <span><span style={{ color: "#93c5fd" }}>{tr("Hover / Click")}</span>{tr(" for info")}</span>
+          {viewMode==='florida'?<><span className="map-reference-legend" title="Reference cities and U.S. Census Bureau county boundaries"><span aria-hidden="true">○</span> City reference</span>{countyLoadFailed?<span role="status">County outlines unavailable</span>:!floridaCounties?<span role="status">Loading counties…</span>:null}</>:<span><span style={{ color: "#93c5fd" }}>{tr("Hover / Click")}</span>{tr(" for info")}</span>}
         </div>
       )}
 

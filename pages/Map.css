@@ -60,3 +60,36 @@
   .travel-vote-toggle[aria-expanded=true] { width:100%; margin-left:0; }
   .travel-vote-panel { width:100%; }
 }
+
+/* Florida references use CSS2D markers anchored to exact map coordinates. */
+.map-city-anchor { width:0; height:0; pointer-events:none; }
+.map-city-marker {
+  position:absolute; left:-7px; top:-7px; width:14px; height:14px;
+  border:2px solid #f5f9ff; border-radius:50%; background:#071d2e;
+  box-shadow:0 0 0 2px #061a2b80,0 0 9px #fff3;
+  padding:0; cursor:pointer; pointer-events:auto; overflow:visible;
+  color:#fff; font:750 clamp(10px,1vw,15px)/1.15 var(--font-ui);
+}
+.map-city-marker:hover,.map-city-marker:focus-visible {outline:2px solid #f5f9ff; outline-offset:4px; z-index:2;}
+.map-city-visited {background:#3b82f6;border-color:#a8d8ff;}
+.map-city-upcoming {background:#facc15;border-color:#fff2a8;}
+.map-city-label {
+  position:absolute; display:block; white-space:nowrap; width:max-content;
+  background:#03101de8; border:1px solid #7abbd440; border-radius:4px;
+  padding:3px 5px; text-shadow:0 1px 2px #000; color:#f6fcff;
+}
+.map-city-right .map-city-label {left:16px;top:50%;transform:translateY(-50%);}
+.map-city-left .map-city-label {right:16px;top:50%;transform:translateY(-50%);}
+.map-city-top .map-city-label {bottom:16px;left:50%;transform:translateX(-50%);}
+.map-city-bottom .map-city-label {top:16px;left:50%;transform:translateX(-50%);}
+.map-reference-legend>span {color:#eef7ff;font-size:1.25em;line-height:1;}
+@media(max-width:540px) {
+ .map-city-marker{width:12px;height:12px;left:-6px;top:-6px;font-size:10px}
+ .map-city-label{padding:2px 3px}
+ .map-city-right .map-city-label{left:12px}
+ .map-city-left .map-city-label{right:12px}
+ .map-city-top .map-city-label{bottom:12px}
+ .map-city-bottom .map-city-label{top:12px}
+ .map-city-secondary:not(:hover):not(:focus-visible) .map-city-label{display:none}
+ .map-florida .map-legend{flex-wrap:wrap;justify-content:center;white-space:normal}
+}
