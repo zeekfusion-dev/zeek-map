@@ -30,7 +30,7 @@ export default function MCServer(){
  return <main className={'mc-menu-world '+(screen==='main'?'mc-is-title':'mc-is-submenu')} onKeyDown={e=>{if(e.key==='Escape'&&screen!=='main'){e.preventDefault();back();}}}>
   <div className="mc-panorama" aria-hidden="true"/><div className="mc-vignette" aria-hidden="true"/>
   <div className="mc-game-content">
-   <header className="mc-game-logo" aria-label="ZeekFusion MC Server"><div className="mc-stone-logo" aria-hidden="true">ZEEKFUSION</div><span className="mc-logo-edition">{tr("MC SERVER")}</span>{screen==='main'&&<span className="mc-splash" aria-hidden="true">All energy. All blocks!</span>}</header>
+   <header className="mc-game-logo" aria-label="ZeekFusion MC Server"><div className="mc-stone-logo" aria-hidden="true">ZEEKFUSION</div><span className="mc-logo-edition">{tr("MC SERVER")}</span>{screen==='main'&&<span className="mc-splash" aria-hidden="true" style={{whiteSpace:"normal"}}>A survival world built by the community.</span>}</header>
    <section className={'mc-menu-screen mc-screen-'+screen} key={screen} aria-labelledby="mc-screen-title">
     <h1 ref={heading} id="mc-screen-title" tabIndex={-1} className={screen==='main'?'mc-sr-only':'mc-screen-heading'}>{tr(screen==='main'?'ZeekFusion Minecraft server':tr(TITLES[screen]))}</h1>
     {screen==='main'&&<div className="mc-button-stack">
