@@ -1,0 +1,30 @@
+export const questions = Object.freeze([
+ ['troll','Biggest Chat Troll'],
+ ['wholesome','Most Wholesome Viewer'],
+ ['toxic','Most Toxic Chatter'],
+ ['reliable','Most Reliable Viewer (Who Shows Up the Most)'],
+ ['trustworthy','Most Trustworthy Viewer'],
+ ['funniest','Funniest Chatter'],
+ ['model','Most Likely to Be a Model IRL'],
+ ['president','Most Likely to Become President'],
+ ['missed','Most Missed Chatter'],
+ ['mod','Most Likely to Get Mod Next'],
+ ['favorite','Zeek’s Obvious and Offensively Blatantly Favorite Viewer'],
+ ['side-character','Zeek’s Best IRL Side Character'],
+ ['money','Mr. Money Bags'],
+ ['crashout','Biggest Crashout'],
+ ['double-life','Most Likely to Have a Secret Double Life'],
+ ['smartest','Smartest Chatter'],
+ ['dumbest','Dumbest Chatter'],
+ ['up-and-coming','Biggest Up-and-Coming Chat Athlete'],
+ ['emote','Top Emote Spammer'],
+ ['collab','Favorite ZeekFusion Collab'],
+ ['stream','Will Zeek Actually Do a Viewer Awards Stream?']
+]);
+export const previewNominees = Object.freeze(["Slippyvanfusion", "Shvy3dollachapstickfusion", "kenzie57", "NoStreamFusion", "Bamboletta", "kingrockkid", "glocksonmi", "itdoesntmatterwho", "ZRT_219", "LuckNLoad", "NutteryButtery", "SRTMarcus", "squeeze", "412Klein", "oskarisaw", "ayeabed", "DKNG_777", "bigXeasy", "Russian_Snow_Man", "razzgo", "GabeIsGiant", "fredsgotwhatuneed", "waiv3e", "SoyberOugh", "blackfrogi", "BlakeBlade", "Bred_Lord", "I3eatCode", "Jacob93", "BurntToast_69", "catslovecandy", "ChatsFault", "CRASHOUTCOURTNEY", "qayful", "Dado187", "dario_petrovic", "EyeTalian", "FreezyAT", "IgotKCIPloser", "Jskidmore", "KADOBELL", "lucasbignose", "ZeelFusion", "n0srep", "Nulty", "Oshawnoffical", "PassDayayo", "PatrickKeller", "Prizimz", "qujc", "Rocboys", "SkittleLive", "symbolys", "0chill", "ChaoticDisorder", "SaulGoody", "JoeTube", "AustinCx", "neonutsy", "deeds1", "krakadd1ct", "Brett420420", "231Tyler"]);
+export const searchNominees=(roster, query)=>roster.filter(n=>n.toLowerCase().includes(query.trim().toLowerCase()));
+export function validateBallot(answers,roster){
+ if(!answers||typeof answers!=='object'||Array.isArray(answers))return false;
+ const ids=new Set(questions.map(([id])=>id));
+ return Object.keys(answers).length>0&&Object.entries(answers).every(([id,value])=>ids.has(id)&&typeof value==='string'&&(value==='__skip'||(id==='stream'?['Yes','No'].includes(value):id==='collab'?value.trim().length>0&&value.length<=80&&!/[\x00-\x1f\x7f]/.test(value):roster.includes(value))))&&Object.values(answers).some(v=>v!=='__skip');
+}
