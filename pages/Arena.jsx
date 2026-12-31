@@ -16,12 +16,12 @@ export function Dashboard({me,personal,onArcade,onActivity,onConversion}){
     </div>
     <section className="market-steps market-simple-steps">
       <h2>{tr('How Zs Work')}</h2>
-      <ol>
-        <li className="market-earn-step"><span aria-hidden="true">1</span><div><h3>{tr('Earn Zs')}</h3><p>{tr('Answer trivia correctly in chat.')}</p></div></li>
+      <ol className="market-steps-list">
+        <li><span aria-hidden="true">1</span><div><h3>{tr('Earn Zs')}</h3><p>{tr('Answer trivia correctly in chat.')}</p></div></li>
         <li><span aria-hidden="true">2</span><div><h3>{tr('Use Zs')}</h3><p>{tr('Redeem Zs for rewards and stream interactions.')}</p></div></li>
         <li><span aria-hidden="true">3</span><div><h3>{tr('Play in the Arcade')}</h3><p>{tr('Explore the community games.')}</p><button className="market-step-link" onClick={onArcade}>{tr('Open Arcade →')}</button></div></li>
       </ol>
-      <div className="market-conversion market-conversion-compact"><p>{tr('Already have BotRix points?')} <strong>{tr('1 BotRix Point = 1 Z')}</strong></p><button onClick={onConversion}>{tr('Request a Conversion →')}</button></div>
+      <aside className="market-conversion market-conversion-compact" aria-label={tr('Convert BotRix Points to Zs')}><h3>{tr('Convert BotRix Points to Zs')}</h3><p>{tr('Use your existing BotRix points.')}</p><strong>{tr('1 BotRix Point = 1 Z')}</strong><button onClick={onConversion}>{tr('Request a Conversion →')}</button></aside>
     </section>
   </section>;
 }
