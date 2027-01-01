@@ -46,3 +46,8 @@ export function isSelfVote(username,answer,kind){
 export function canAnswerBallot(status,{busy=false,submitted=false,preview=false}={}){
  return !!status?.me&&!busy&&!submitted&&(status.open===true||(!preview&&status.open===false&&status.isOwner===true));
 }
+
+// Mobile in-app browsers can lose their original ballot during the provider redirect.
+export function shouldUseSeparateLoginTab(userAgent='',touchPoints=0){
+ return /Android|iPhone|iPad|iPod|Discord|Mobile/i.test(userAgent)||(/Macintosh/i.test(userAgent)&&touchPoints>1);
+}

@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {questions,previewNominees,searchNominees,validateBallot,makeWriteIn,nomineeText,resolveTypedNominee,canAnswerBallot,WRITE_IN_PREFIX} from '../data/viewer-rewards.mjs';
+import {questions,previewNominees,searchNominees,validateBallot,makeWriteIn,nomineeText,resolveTypedNominee,canAnswerBallot,shouldUseSeparateLoginTab,WRITE_IN_PREFIX} from '../data/viewer-rewards.mjs';
 import './ViewerRewards.css';
 const PREVIEW=import.meta.env.VITE_VIEWER_REWARDS_PREVIEW==='1';
 const KEY=PREVIEW?'zf-awards-2026-preview-v4':'zf-awards-2026-draft';
@@ -29,7 +29,21 @@ export default function ViewerRewards(){
  const [answers,setAnswers]=useState(readDraft),[status,setStatus]=useState(PREVIEW?{open:true,roster:previewNominees,me:null}:null),[submitted,setSubmitted]=useState(false),[tested,setTested]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const heading=useRef(null);
  const loginFailed=new URLSearchParams(location.hash.split('?')[1]||'').get('login')==='failed';
- useEffect(()=>{if(PREVIEW)return;fetch('/api/site?viewerRewards=1',{credentials:'same-origin',cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('Could not load voting.');const data=await r.json();setStatus(data);setSubmitted(data.submitted)}).catch(e=>setError(e.message));},[]);
+ const separateLoginTab=shouldUseSeparateLoginTab(navigator.userAgent,navigator.maxTouchPoints);
+ useEffect(()=>{
+ if(PREVIEW)return;
+ let alive=true,inflight=false;
+ async function refresh(initial=false){if(inflight||!alive)return;inflight=true;try{
+ const r=await fetch('/api/site?viewerRewards=1',{credentials:'same-origin',cache:'no-store'});
+ if(!r.ok)throw Error('Could not load voting.');
+ const data=await r.json();
+ if(alive){setStatus(data);setSubmitted(data.submitted);if(initial)setError('');}
+ }catch(e){if(alive&&initial)setError(e.message)}finally{inflight=false}}
+ const onFocus=()=>refresh();
+ const onVisible=()=>{if(document.visibilityState==='visible')refresh()};
+ refresh(true);window.addEventListener('focus',onFocus);document.addEventListener('visibilitychange',onVisible);
+ return()=>{alive=false;window.removeEventListener('focus',onFocus);document.removeEventListener('visibilitychange',onVisible)};
+ },[]);
  useEffect(()=>{try{sessionStorage.setItem(KEY,JSON.stringify(answers))}catch{}},[answers]);
  const roster=status?.roster||[], count=Object.values(answers).filter(x=>x&&x.trim()&&x!=='__skip').length;
  const ownerTest=!PREVIEW&&status?.open===false&&status?.isOwner===true;
@@ -50,7 +64,7 @@ export default function ViewerRewards(){
  {!status&&!error&&<p className="vr-info">Loading ballot…</p>}
  {status&&!status.open&&!PREVIEW&&<div className="vr-test">{ownerTest?'Owner test mode · No real votes recorded':'Voting opens soon. Preview the questions below.'}</div>}
  {status&&!submitted&&<form onSubmit={submit}>
- <div className="vr-auth">{status.me?<span>Voting as <b>{status.me.username}</b></span>:<>{PREVIEW?<button className="vr-login" type="button" onClick={()=>setStatus(s=>({...s,me:{username:'Preview voter'}}))}>Sign in with Kick (test)</button>:<a href="/api/kick/login?returnTo=viewer-rewards" className="vr-login">Sign in with Kick to vote</a>}</>}<span className="vr-count">{count}/{questions.length} answered</span></div>
+ <div className="vr-auth">{status.me?<span>Voting as <b>{status.me.username}</b></span>:<>{PREVIEW?<button className="vr-login" type="button" onClick={()=>setStatus(s=>({...s,me:{username:'Preview voter'}}))}>Sign in with Kick (test)</button>:<a href="/api/kick/login?returnTo=viewer-rewards" target={separateLoginTab?'_blank':undefined} rel={separateLoginTab?'noopener noreferrer':undefined} className="vr-login">Sign in with Kick to vote</a>}</>}<span className="vr-count">{count}/{questions.length} answered</span></div>
  {!status.me&&<><p className="vr-signin-notice">Browse the nominees below. Sign in with Kick to vote.</p>{loginFailed&&<p className="vr-error" role="alert">Kick sign-in did not finish. Try again from your browser.</p>}<details className="vr-login-help"><summary>Trouble signing in?</summary><p>Open this voting page in Chrome or Safari rather than Discord or the Kick app. If Kick sends you to its homepage, return here and try Sign in with Kick again. A desktop browser works as an alternative.</p></details></>}
  <fieldset className="vr-fields" disabled={busy}><p className="vr-instructions">Type a name or select from the dropdown. Press Next to move on. Skip any questions you’re unsure about.</p><div className="vr-questions">{questions.map(([id,title],i)=><section className="vr-question" key={id}><label htmlFor={'vr-'+id}><span>{i+1}.</span> {title}</label>{id==='stream'?<div className="vr-yesno" id={'vr-'+id}>{['Yes','No','__skip'].map(v=><button type="button" key={v} aria-pressed={answers[id]===v} disabled={!canAnswer} onClick={()=>choose(id,v)}>{v==='__skip'?'Not sure':v}</button>)}</div>:id==='collab'?<div className="vr-combo"><input id={'vr-'+id} type="text" maxLength={80} enterKeyHint="next" placeholder="Type a name…" value={answers[id]||''} onChange={e=>choose(id,e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();advance(i)}}} disabled={!canAnswer}/></div>:<Nominee id={id} title={title} roster={roster} value={answers[id]} onChange={v=>choose(id,v)} onAdvance={()=>advance(i)} disabled={!canAnswer}/>}</section>)}</div>
  <footer className="vr-submit"><button type="submit" disabled={!canAnswer||!count}>{busy?'Submitting…':ownerTest?'Submit test ballot':!PREVIEW&&!status.open?'Voting opens soon':!status.me?'Sign in to vote':'Submit votes'}</button></footer></fieldset>
