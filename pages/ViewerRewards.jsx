@@ -28,6 +28,7 @@ function Nominee({id,title,roster,value,onChange,onAdvance,disabled}){
 export default function ViewerRewards(){
  const [answers,setAnswers]=useState(readDraft),[status,setStatus]=useState(PREVIEW?{open:true,roster:previewNominees,me:null}:null),[submitted,setSubmitted]=useState(false),[tested,setTested]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const heading=useRef(null);
+ const loginFailed=new URLSearchParams(location.hash.split('?')[1]||'').get('login')==='failed';
  useEffect(()=>{if(PREVIEW)return;fetch('/api/site?viewerRewards=1',{credentials:'same-origin',cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('Could not load voting.');const data=await r.json();setStatus(data);setSubmitted(data.submitted)}).catch(e=>setError(e.message));},[]);
  useEffect(()=>{try{sessionStorage.setItem(KEY,JSON.stringify(answers))}catch{}},[answers]);
  const roster=status?.roster||[], count=Object.values(answers).filter(x=>x&&x.trim()&&x!=='__skip').length;
@@ -44,13 +45,13 @@ export default function ViewerRewards(){
  catch(e){setError(e.message)}finally{setBusy(false)}
  }
  return <main className="vr-page" ref={heading}>
- <header className="vr-heading"><span className="vr-trophy" aria-hidden="true">🏆</span><h1>2026 Viewer Rewards</h1><p>One submission per Kick account. Your ballot is visible only to Zeek.</p></header>
+ <header className="vr-heading"><span className="vr-trophy" aria-hidden="true">🏆</span><h1>2026 Viewer Rewards</h1><p>One submission per Kick account.</p></header>
  {PREVIEW&&<div className="vr-test">Private preview · No real votes are recorded</div>}
  {!status&&!error&&<p className="vr-info">Loading ballot…</p>}
  {status&&!status.open&&!PREVIEW&&<div className="vr-test">{ownerTest?'Owner test mode · No real votes recorded':'Voting opens soon. Preview the questions below.'}</div>}
  {status&&!submitted&&<form onSubmit={submit}>
  <div className="vr-auth">{status.me?<span>Voting as <b>{status.me.username}</b></span>:<>{PREVIEW?<button className="vr-login" type="button" onClick={()=>setStatus(s=>({...s,me:{username:'Preview voter'}}))}>Sign in with Kick (test)</button>:<a href="/api/kick/login?returnTo=viewer-rewards" className="vr-login">Sign in with Kick to vote</a>}</>}<span className="vr-count">{count}/{questions.length} answered</span></div>
- {!status.me&&<p className="vr-signin-notice">Browse the nominees below. Sign in with Kick to vote.</p>}
+ {!status.me&&<><p className="vr-signin-notice">Browse the nominees below. Sign in with Kick to vote.</p>{loginFailed&&<p className="vr-error" role="alert">Kick sign-in did not finish. Try again from your browser.</p>}<details className="vr-login-help"><summary>Trouble signing in?</summary><p>Open this voting page in Chrome or Safari rather than Discord or the Kick app. If Kick sends you to its homepage, return here and try Sign in with Kick again. A desktop browser works as an alternative.</p></details></>}
  <fieldset className="vr-fields" disabled={busy}><p className="vr-instructions">Type a name or select from the dropdown. Press Next to move on. Skip any questions you’re unsure about.</p><div className="vr-questions">{questions.map(([id,title],i)=><section className="vr-question" key={id}><label htmlFor={'vr-'+id}><span>{i+1}.</span> {title}</label>{id==='stream'?<div className="vr-yesno" id={'vr-'+id}>{['Yes','No','__skip'].map(v=><button type="button" key={v} aria-pressed={answers[id]===v} disabled={!canAnswer} onClick={()=>choose(id,v)}>{v==='__skip'?'Not sure':v}</button>)}</div>:id==='collab'?<div className="vr-combo"><input id={'vr-'+id} type="text" maxLength={80} enterKeyHint="next" placeholder="Type a name…" value={answers[id]||''} onChange={e=>choose(id,e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();advance(i)}}} disabled={!canAnswer}/></div>:<Nominee id={id} title={title} roster={roster} value={answers[id]} onChange={v=>choose(id,v)} onAdvance={()=>advance(i)} disabled={!canAnswer}/>}</section>)}</div>
  <footer className="vr-submit"><button type="submit" disabled={!canAnswer||!count}>{busy?'Submitting…':ownerTest?'Submit test ballot':!PREVIEW&&!status.open?'Voting opens soon':!status.me?'Sign in to vote':'Submit votes'}</button></footer></fieldset>
  </form>}
