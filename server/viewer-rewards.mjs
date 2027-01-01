@@ -25,8 +25,8 @@ export async function viewerRewards(req,res){
    await db(`z_viewer_awards_config?year=eq.${YEAR}`,{method:'PATCH',body:{voting_open:b.open}});
    return res.json({open:b.open});
   }
-  const [cfg,rows,questions]=await Promise.all([db(`z_viewer_awards_config?year=eq.${YEAR}&select=voting_open`),db(`rpc/z_viewer_awards_results`,{method:'POST',body:{p_year:YEAR}}),db(`z_viewer_awards_questions?year=eq.${YEAR}&order=sort_order.asc&select=question_id,title`)]);
-  return res.json({open:cfg[0]?.voting_open===true,results:rows,questions});
+  const [cfg,rows,questions,ballots]=await Promise.all([db(`z_viewer_awards_config?year=eq.${YEAR}&select=voting_open`),db(`rpc/z_viewer_awards_results`,{method:'POST',body:{p_year:YEAR}}),db(`z_viewer_awards_questions?year=eq.${YEAR}&order=sort_order.asc&select=question_id,title,kind`),rpc('z_viewer_awards_ballot_details',{p_year:YEAR})]);
+  return res.json({open:cfg[0]?.voting_open===true,results:rows,questions,ballots});
  }
  if(req.method==='POST'){
   sameOrigin(req);const user=await requireUser(req);await limit(req,'viewer-rewards-vote',10,600,user.kick_user_id);

@@ -37,3 +37,12 @@ export function validateBallot(answers,roster){
  const ids=new Set(questions.map(([id])=>id));
  return Object.keys(answers).length>0&&Object.entries(answers).every(([id,value])=>ids.has(id)&&typeof value==='string'&&(value==='__skip'||(id==='stream'?['Yes','No'].includes(value):id==='collab'?value.trim().length>0&&value.length<=80&&!/[\x00-\x1f\x7f]/.test(value):(roster.includes(value)||(value.startsWith(WRITE_IN_PREFIX)&&makeWriteIn(nomineeText(value))===value)))))&&Object.values(answers).some(v=>v!=='__skip');
 }
+
+// Self-votes are flagged for nominee questions only, not automatically removed.
+export function isSelfVote(username,answer,kind){
+ return kind==='nominee'&&typeof username==='string'&&!!username.trim()&&nomineeText(answer).trim().replace(/^@/,'').toLowerCase()===username.trim().replace(/^@/,'').toLowerCase();
+}
+
+export function canAnswerBallot(status,{busy=false,submitted=false,preview=false}={}){
+ return !!status?.me&&!busy&&!submitted&&(status.open===true||(!preview&&status.open===false&&status.isOwner===true));
+}
