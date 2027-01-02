@@ -44,7 +44,7 @@ export function isSelfVote(username,answer,kind){
 }
 
 export function canAnswerBallot(status,{busy=false,submitted=false,preview=false}={}){
- return !!status?.me&&!busy&&!submitted&&(status.open===true||(!preview&&status.open===false&&status.isOwner===true));
+ return (!!status?.me||(!preview&&status?.code?.state==='approved'))&&!busy&&!submitted&&(status.open===true||(!preview&&status.open===false&&status.isOwner===true));
 }
 
 // Mobile in-app browsers can lose their original ballot during the provider redirect.
