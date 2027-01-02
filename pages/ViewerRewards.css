@@ -8,3 +8,19 @@
 .vr-combo input:disabled,.vr-yesno button:disabled{cursor:not-allowed;opacity:.58}.vr-chevron[aria-expanded=true]{color:#8ad9ff;background:#17334b}.vr-preview-options button:disabled{color:#c3d4e5;opacity:1;cursor:default;background:transparent}.vr-preview-options button:disabled:hover{background:transparent;color:#c3d4e5}.vr-preview-options{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .vr-login-help{color:#a9b6c7;font-size:13px;margin:4px 0 14px}.vr-login-help summary{cursor:pointer;width:fit-content;text-decoration:underline;text-underline-offset:3px}.vr-login-help p{line-height:1.5;margin:8px 0}
 .vr-page form>button,.vr-page form details button{min-height:44px}.vr-code-approval{padding:16px;background:#0c1520;border:1px solid #2b4054;border-radius:8px;margin:16px 0}.vr-code-approval label{display:block;margin:12px 0}.vr-code-approval input:not([type=checkbox]){width:100%;box-sizing:border-box;min-height:44px;font:inherit;font-size:16px;padding:8px;color:#fff;background:#101b2a;border:1px solid #3d5872;border-radius:8px}.vr-code-approval button{min-height:44px}
+
+/* Keep the public ballot sign-in choices compact on narrow screens. */
+.vr-heading{margin-bottom:20px}
+.vr-auth{padding-bottom:10px}
+.vr-auth-choices{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%}
+.vr-auth-choices .vr-login{box-sizing:border-box;justify-content:center;min-height:44px;text-align:center;padding:10px 12px}
+.vr-auth-choices .vr-code-request{background:#15273b;color:#eef6ff;border:1px solid #36516c}
+.vr-auth-choices .vr-code-request:disabled{opacity:.6;cursor:not-allowed}
+.vr-auth-or{font-size:12px;color:#a9b6c7}
+.vr-login-help{margin:8px 0 10px}
+.vr-pending-code{border:1px solid #36516c;border-radius:8px;padding:10px 12px;margin:8px 0;color:#a9b6c7;font-size:14px}
+.vr-pending-code p{margin:0 0 6px}
+.vr-pending-code p:last-child{margin:6px 0 0}
+.vr-pending-code b{color:#fff}
+.vr-pending-code button{min-height:44px;background:#15273b;border:1px solid #36516c;color:#eef6ff;border-radius:8px;padding:8px 12px;cursor:pointer}
+@media(max-width:440px){.vr-auth-choices{gap:7px}.vr-auth-choices .vr-login{font-size:14px;padding:10px 9px}.vr-heading{margin-bottom:16px}}
